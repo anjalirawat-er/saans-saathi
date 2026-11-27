@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saans Saathi - Urban Air Quality Assistant</title>
+  <meta name="description" content="Saans Saathi provides personalised daily routines, indoor air quality hacks, and sustainable swaps based on live city AQI, vulnerable family members, and commute modes.">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link" data-i18n="skipLink">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header" role="banner">
+    <div class="container header-row">
+      <div class="brand-group">
+        <div class="logo-icon" aria-hidden="true">साँ</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Saans Saathi</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">Urban Air Quality & Health Navigator</p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="User preferences">
+        <button id="lang-toggle-btn" class="lang-toggle-btn" type="button" aria-label="Switch Language to Hindi">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-display-text">हिन्दी (HI)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="main-content" class="container" role="main">
+    <!-- Tagline Banner -->
+    <div class="tagline-banner" data-i18n="tagline">
+      Breathe cleaner, commute smarter, and protect your loved ones with tailored air quality routines.
+    </div>
+
+    <!-- Live Status Announcement (Screen Readers) -->
+    <div id="aria-status" class="visually-hidden" aria-live="polite" role="status"></div>
+
+    <!-- Alert Box for Errors -->
+    <div id="error-alert" class="alert-box" role="alert" aria-atomic="true"></div>
+
+    <!-- User Profile & Input Form Card -->
+    <section class="form-card" aria-labelledby="form-heading">
+      <h2 id="form-heading" class="form-heading" data-i18n="profileHeading">Your Air Exposure Profile</h2>
+
+      <form id="advisory-form" novalidate>
+        <!-- City Input & Quick Select -->
+        <div class="form-group">
+          <label for="city-input" class="form-label" data-i18n="cityLabel">City or Area</label>
+          <div class="input-with-actions">
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              class="text-input"
+              autocomplete="off"
+              required
+              aria-required="true"
+              aria-autocomplete="list"
+              aria-controls="city-autocomplete-list"
+              data-i18n-placeholder="cityPlaceholder"
+              placeholder="Enter city name (e.g., Delhi, Lucknow, Bengaluru)..."
+            >
+            <button
+              type="button"
+              id="locate-btn"
+              class="secondary-btn"
+              aria-label="Use current location via GPS"
+              data-i18n="detectLocation"
+            >
+              📍 Location
+            </button>
+          </div>
+
+          <!-- Autocomplete Dropdown List -->
+          <ul
+            id="city-autocomplete-list"
+            class="autocomplete-menu"
+            role="listbox"
+            aria-label="City suggestions"
+          ></ul>
+
+          <!-- Quick Select Indian Cities -->
+          <div class="quick-tags-container" aria-label="Popular cities">
+            <span class="quick-tag-label" data-i18n="quickSelectLabel">Quick Select:</span>
+            <button type="button" class="tag-btn" data-city="Delhi" data-lat="28.6139" data-lon="77.2090">Delhi NCR</button>
+            <button type="button" class="tag-btn" data-city="Mumbai" data-lat="19.0760" data-lon="72.8777">Mumbai</button>
+            <button type="button" class="tag-btn" data-city="Bengaluru" data-lat="12.9716" data-lon="77.5946">Bengaluru</button>
+            <button type="button" class="tag-btn" data-city="Kolkata" data-lat="22.5726" data-lon="88.3639">Kolkata</button>
+            <button type="button" class="tag-btn" data-city="Lucknow" data-lat="26.8467" data-lon="80.9462">Lucknow</button>
+            <button type="button" class="tag-btn" data-city="Patna" data-lat="25.5941" data-lon="85.1376">Patna</button>
+            <button type="button" class="tag-btn" data-city="Hyderabad" data-lat="17.3850" data-lon="78.4867">Hyderabad</button>
+            <button type="button" class="tag-btn" data-city="Chennai" data-lat="13.0827" data-lon="80.2707">Chennai</button>
+          </div>
+        </div>
+
+        <!-- Vulnerable Family Members -->
+        <fieldset class="form-section">
+          <legend class="section-legend" data-i18n="familyLegend">Vulnerable Family Members in Household</legend>
+          <p class="form-helper" data-i18n="familyHelp">Helps tailor outdoor timing and medical protective advisories</p>
+          <div class="checkbox-grid">
+            <label class="choice-card">
+              <input type="checkbox" id="vuln-children" name="children" value="true">
+              <span class="choice-title" data-i18n="childrenLabel">Children (under 12 years)</span>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" id="vuln-elderly" name="elderly" value="true">
+              <span class="choice-title" data-i18n="elderlyLabel">Elderly (60+ years)</span>
+            </label>
+            <label class="choice-card">
+              <input type="checkbox" id="vuln-asthma" name="asthma_heart_conditions" value="true">
+              <span class="choice-title" data-i18n="asthmaLabel">Asthma, COPD, or Heart Conditions</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Primary Commute Mode -->
+        <fieldset class="form-section">
+          <legend class="section-legend" data-i18n="commuteLegend">Primary Commute Mode</legend>
+          <div class="radio-grid">
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="public_transport" checked>
+              <span class="choice-title" data-i18n="commutePublic">Public Transit (Metro / Bus / Train)</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="two_wheeler">
+              <span class="choice-title" data-i18n="commuteTwoWheeler">Two-Wheeler / Motorcycle / Scooter</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="auto_rickshaw">
+              <span class="choice-title" data-i18n="commuteAuto">Auto-Rickshaw / E-Rickshaw</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="car_ac">
+              <span class="choice-title" data-i18n="commuteCarAc">Car (with AC & Cabin Filter)</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="car_non_ac">
+              <span class="choice-title" data-i18n="commuteCarNonAc">Car (Non-AC / Windows Open)</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="walking">
+              <span class="choice-title" data-i18n="commuteWalking">Walking / On Foot</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="commute_mode" value="cycling">
+              <span class="choice-title" data-i18n="commuteCycling">Bicycle / Cycle</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Air Purifier Ownership -->
+        <fieldset class="form-section">
+          <legend class="section-legend" data-i18n="purifierLegend">Do you have an Air Purifier at home?</legend>
+          <div class="radio-grid">
+            <label class="choice-card">
+              <input type="radio" name="has_air_purifier" value="false" checked>
+              <span class="choice-title" data-i18n="purifierNo">No Air Purifier</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="has_air_purifier" value="true">
+              <span class="choice-title" data-i18n="purifierYes">Yes, we have an Air Purifier</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submit-btn" class="primary-btn">
+          <span id="submit-btn-text" data-i18n="submitBtn">Get My Personalised Clean Air Advisory</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Loading State -->
+    <div id="loading-spinner" class="loading-box" role="status" aria-live="assertive">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-text" class="loading-text" data-i18n="submittingBtn">Analyzing Air Quality & Crafting Advisory...</p>
+    </div>
+
+    <!-- Live AQI Reading Banner -->
+    <section id="aqi-banner" class="aqi-banner" aria-labelledby="aqi-banner-heading">
+      <div class="aqi-header-row">
+        <div>
+          <h2 id="aqi-banner-heading" class="aqi-location">City Air Quality</h2>
+          <span id="aqi-source-pill" class="aqi-source-pill" data-i18n="liveNotice">Live Open-Meteo Data</span>
+        </div>
+        <div id="aqi-timestamp" class="timestamp-tag"></div>
+      </div>
+
+      <div class="aqi-metrics-grid">
+        <div id="aqi-score-box" class="aqi-score-box">
+          <span class="pollutant-name" data-i18n="aqiLabel">US AQI</span>
+          <div id="aqi-score-val" class="aqi-number">--</div>
+          <span id="aqi-category-badge" class="aqi-category-badge">Checking</span>
+        </div>
+
+        <div class="aqi-pollutants-box">
+          <div class="pollutant-row">
+            <span class="pollutant-name" data-i18n="pm25Label">PM2.5 Concentration:</span>
+            <span id="pm25-val" class="pollutant-val">-- µg/m³</span>
+          </div>
+          <div class="pollutant-row">
+            <span class="pollutant-name" data-i18n="pm10Label">PM10 Concentration:</span>
+            <span id="pm10-val" class="pollutant-val">-- µg/m³</span>
+          </div>
+          <div id="aqi-health-advice" class="aqi-health-advice">
+            <strong data-i18n="healthAlert">Health Impact:</strong>
+            <span id="health-advice-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hourly Forecast Trend Track -->
+      <h3 class="form-label" data-i18n="hourlyTrendTitle" style="margin-top: 1rem;">24-Hour PM2.5 Forecast Trend</h3>
+      <div id="hourly-forecast-track" class="hourly-track" tabindex="0" aria-label="Hourly air quality forecast scroll area"></div>
+    </section>
+
+    <!-- Advisory Action Plan Container -->
+    <section id="advisory-container" class="advisory-container" aria-labelledby="advisory-main-heading">
+      <div class="advisory-source-bar">
+        <span id="source-badge" class="source-tag">
+          <span aria-hidden="true">⚡</span>
+          <span id="source-badge-text" data-i18n="sourceGemini">Generated by Gemini Flash AI</span>
+        </span>
+        <span id="advisory-time-tag" class="timestamp-tag"></span>
+      </div>
+
+      <!-- Section (a): Daily Routine & Best Time -->
+      <article class="advisory-section" aria-labelledby="routine-title">
+        <h3 id="routine-title" class="advisory-section-title">
+          <span aria-hidden="true">⏱️</span>
+          <span data-i18n="routineSectionTitle">1. Personalised Low-Emission Daily Routine</span>
+        </h3>
+
+        <div class="best-time-box">
+          <div class="best-time-label" data-i18n="bestTimeBadge">Optimal Time to Go Outdoors:</div>
+          <div id="routine-best-time" class="best-time-val">--</div>
+        </div>
+
+        <p id="routine-summary" class="card-description" style="font-size: 1.05rem; font-weight: 500;"></p>
+
+        <div id="routine-windows-grid" class="routine-windows-grid"></div>
+      </article>
+
+      <!-- Section (b): Indoor Air Quality Hacks -->
+      <article class="advisory-section" aria-labelledby="indoor-title">
+        <h3 id="indoor-title" class="advisory-section-title">
+          <span aria-hidden="true">🏡</span>
+          <span data-i18n="indoorSectionTitle">2. Indoor Air Quality Hacks</span>
+        </h3>
+        <p class="form-helper" data-i18n="purifierCustomized">Customized for your home setup</p>
+
+        <div id="indoor-hacks-container" class="card-stack"></div>
+      </article>
+
+      <!-- Section (c): Sustainable Swaps with Impact -->
+      <article class="advisory-section" aria-labelledby="swaps-title">
+        <h3 id="swaps-title" class="advisory-section-title">
+          <span aria-hidden="true">🌱</span>
+          <span data-i18n="swapsSectionTitle">3. Sustainable Swaps with Impact</span>
+        </h3>
+        <p class="form-helper" data-i18n="swapsHelp">Estimated emission and exposure reduction with scientific rationale</p>
+
+        <div id="swaps-container" class="card-stack"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p data-i18n="footerText">Saans Saathi • Open-Meteo Air Quality & Gemini API • Built for public health & cleaner urban skies.</p>
+    </div>
+  </footer>
+
+  <script src="/static/js/translations.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
